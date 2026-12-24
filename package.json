@@ -1,0 +1,24 @@
+{
+  "name": "@phizone/pzc-docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Official PhiZone Chart (PZC) format specification and documentation site.",
+  "license": "MPL-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/sync-schema-public.mjs && vitepress dev docs",
+    "build": "node scripts/sync-schema-public.mjs && vitepress build docs",
+    "preview": "vitepress preview docs",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.84.0",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.48"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.26.0"
+}

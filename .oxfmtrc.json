@@ -1,0 +1,3 @@
+{
+  "ignorePatterns": ["docs/generated/**", "docs/public/schema/**", "pnpm-lock.yaml"]
+}

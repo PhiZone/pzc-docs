@@ -1,0 +1,166 @@
+{
+  "$defs": {
+    "ease": {
+      "oneOf": [
+        {
+          "enum": [
+            "step",
+            "linear",
+            "easeInSine",
+            "easeOutSine",
+            "easeInOutSine",
+            "easeInQuad",
+            "easeOutQuad",
+            "easeInOutQuad",
+            "easeInCubic",
+            "easeOutCubic",
+            "easeInOutCubic",
+            "easeInQuart",
+            "easeOutQuart",
+            "easeInOutQuart",
+            "easeInQuint",
+            "easeOutQuint",
+            "easeInOutQuint",
+            "easeInExpo",
+            "easeOutExpo",
+            "easeInOutExpo",
+            "easeInCirc",
+            "easeOutCirc",
+            "easeInOutCirc",
+            "easeInBack",
+            "easeOutBack",
+            "easeInOutBack",
+            "easeInElastic",
+            "easeOutElastic",
+            "easeInOutElastic",
+            "easeInBounce",
+            "easeOutBounce",
+            "easeInOutBounce"
+          ]
+        },
+        {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        }
+      ]
+    },
+    "id": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Auto-generated mode-extensible PZC/1 structural envelope. Mode-specific slots, actions, note types, and capabilities are validated against the active PzcModeSchema.",
+  "properties": {
+    "animators": {
+      "type": "array"
+    },
+    "assets": {
+      "type": "object"
+    },
+    "events": {
+      "type": "array"
+    },
+    "format": {
+      "const": "pzc/1"
+    },
+    "meta": {
+      "additionalProperties": false,
+      "properties": {
+        "artist": {
+          "type": "string"
+        },
+        "authors": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cover": {
+          "$ref": "#/$defs/id"
+        },
+        "level": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "mode": {
+      "examples": [
+        "phigros/1"
+      ],
+      "pattern": "^[a-z][a-z0-9_-]*/[1-9][0-9]*$",
+      "type": "string"
+    },
+    "modeConfig": {
+      "description": "Optional mode-defined configuration object validated by the target mode schema.",
+      "type": "object"
+    },
+    "music": {
+      "$ref": "#/$defs/id"
+    },
+    "nodes": {
+      "minItems": 1,
+      "type": "array"
+    },
+    "requires": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "rules": {
+      "type": "object"
+    },
+    "scrolls": {
+      "type": "object"
+    },
+    "shapes": {
+      "type": "object"
+    },
+    "stage": {
+      "type": "object"
+    },
+    "timing": {
+      "type": "object"
+    },
+    "vars": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "format",
+    "mode",
+    "music",
+    "assets",
+    "timing",
+    "nodes"
+  ],
+  "title": "PhiZone Chart Format (pzc/1) Envelope Schema",
+  "type": "object"
+}
