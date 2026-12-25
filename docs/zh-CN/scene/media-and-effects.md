@@ -25,4 +25,4 @@ PZC **不包含由实现自行定义的内置滤镜**。所有后处理特效均
 - 禁止 `discard`、storage buffer、push constants、`override` 与无界循环，并对静态表达式开销与纹理采样次数施加预算上限。
 - `assets.<id>.inputs` 中声明的 uniform 参数按确定性标量规则打包至 `fx.params: array<vec4<f32>, 16>`（共 64 个 `f32` 标量）。
 
-完整绑定布局、标量打包规则与默认静态校验预算见自动生成的 [WGSL 后处理接口参考](/generated/reference/post-fx-abi)。
+完整绑定布局、标量打包规则与默认静态校验预算见自动生成的 [WGSL 后处理接口参考](/zh-CN/generated/reference/post-fx-abi)。

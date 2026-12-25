@@ -14,7 +14,7 @@ hero:
       link: /zh-CN/quick-start/minimal-chart
     - theme: alt
       text: 参考文档
-      link: /generated/reference/expressions
+      link: /zh-CN/generated/reference/expressions
 
 features:
   - title: 多玩法可扩展架构

@@ -21,4 +21,4 @@ PZC 表达式为属性、动画器、钩子条件与自定义计分公式提供�
 
 ## 完整符号与函数表
 
-全部值类型、内置命名空间、可寻址节点属性及内置函数签名均由 `playless-pzc` 源码自动导出，详见 [表达式符号与函数表](/generated/reference/expressions)。
+全部值类型、内置命名空间、可寻址节点属性及内置函数签名均由 `playless-pzc` 源码自动导出，详见 [表达式符号与函数表](/zh-CN/generated/reference/expressions)。

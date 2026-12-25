@@ -29,4 +29,4 @@ Phigros 玩法 Schema 在 PZC 共有基座之上扩展了 Phigros 多判定线�
 
 ## 权威玩法 Schema
 
-受支持的可选能力、音符类型、HUD 槽位、判定动作、评级枚举与 `mode.*` 只读变量均由源码自动导出，详见 [玩法 Schema：`phigros`](/generated/reference/modes/phigros)。
+受支持的可选能力、音符类型、HUD 槽位、判定动作、评级枚举与 `mode.*` 只读变量均由源码自动导出，详见 [玩法 Schema：`phigros`](/zh-CN/generated/reference/modes/phigros)。
