@@ -13,7 +13,7 @@ hero:
       text: 快速开始
       link: /zh-CN/quick-start/minimal-chart
     - theme: alt
-      text: 自动生成参考
+      text: 参考文档
       link: /generated/reference/expressions
 
 features:

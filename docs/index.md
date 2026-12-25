@@ -13,7 +13,7 @@ hero:
       text: Quick Start
       link: /quick-start/minimal-chart
     - theme: alt
-      text: Generated Reference
+      text: Reference
       link: /generated/reference/expressions
 
 features:

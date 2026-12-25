@@ -36,7 +36,7 @@ const enSidebar: DefaultTheme.Sidebar = [
     items: [{ text: "Phigros", link: "/modes/phigros" }],
   },
   {
-    text: "Generated Reference",
+    text: "Reference",
     items: [
       { text: "Easing Curves", link: "/generated/reference/easings" },
       { text: "Expression Symbols", link: "/generated/reference/expressions" },
@@ -82,7 +82,7 @@ const zhSidebar: DefaultTheme.Sidebar = [
     items: [{ text: "Phigros", link: "/zh-CN/modes/phigros" }],
   },
   {
-    text: "自动生成参考（英文）",
+    text: "参考文档（英文）",
     items: [
       { text: "缓动曲线表", link: "/generated/reference/easings" },
       { text: "表达式符号与函数表", link: "/generated/reference/expressions" },
@@ -176,7 +176,7 @@ export default defineConfig({
         nav: [
           { text: "指南", link: "/zh-CN/introduction/overview" },
           { text: "玩法规范", link: "/zh-CN/modes/phigros" },
-          { text: "自动参考", link: "/generated/reference/expressions" },
+          { text: "参考文档", link: "/generated/reference/expressions" },
           {
             text: "v1",
             items: [
