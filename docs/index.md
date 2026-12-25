@@ -2,9 +2,9 @@
 layout: home
 
 hero:
-  name: PZC Specification
-  text: PhiZone Chart Format
-  tagline: A mode-extensible, declarative chart specification designed for deterministic rhythm gameplay, procedural animation, and live editor tooling.
+  name: PhiZone Chart
+  text: Mode-Extensible Chart Spec
+  tagline: Built for exact rational timing, deterministic gameplay, procedural animation, and strict static validation.
   actions:
     - theme: brand
       text: Read the Specification

@@ -4,7 +4,7 @@ title: Format Overview
 
 # Format Overview
 
-**PhiZone Chart (PZC)** is a declarative chart specification designed for multi-mode rhythm gameplay, rich visual choreography, deterministic replay verification, and bidirectional chart editor workflows.
+**PhiZone Chart (PZC)** is a declarative chart specification designed for multi-mode rhythm gameplay, rich visual choreography, deterministic replay verification, and strict static validation.
 
 ## Artifact Roles
 

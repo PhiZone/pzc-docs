@@ -2,9 +2,9 @@
 layout: home
 
 hero:
-  name: PZC 谱面规范
-  text: PhiZone Chart 格式
-  tagline: 面向多玩法共存、确定性判定复算、程序化演出与实时制谱器的声明式谱面格式规范。
+  name: PhiZone Chart
+  text: 面向多玩法的声明式谱面规范
+  tagline: 支持精确有理拍、确定性判定复算、程序化演出与严格静态校验。
   actions:
     - theme: brand
       text: 阅读规范指南
