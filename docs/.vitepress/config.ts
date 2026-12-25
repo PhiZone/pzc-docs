@@ -98,6 +98,10 @@ export default defineConfig({
   lastUpdated: true,
   metaChunk: true,
 
+  markdown: {
+    math: true,
+  },
+
   head: [["meta", { name: "theme-color", content: "#38bdf8" }]],
 
   themeConfig: {
