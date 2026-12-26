@@ -1,0 +1,252 @@
+{
+  "$defs": {
+    "PzpChartBudgets": {
+      "additionalProperties": false,
+      "properties": {
+        "assetFileCount": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "decodedHitsoundBytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "decodedTextureBytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxConcurrentPostFxPasses": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxPostFxNestingDepth": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxPostFxTextureSamples": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxTextureDimensionPx": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxVideoResolutionPx": {
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "nodeCount": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "playableNoteCount": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "totalAssetDiskBytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "videoCount": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "nodeCount",
+        "playableNoteCount",
+        "assetFileCount",
+        "totalAssetDiskBytes",
+        "maxTextureDimensionPx",
+        "decodedTextureBytes",
+        "decodedHitsoundBytes",
+        "videoCount",
+        "maxConcurrentPostFxPasses",
+        "maxPostFxTextureSamples",
+        "maxPostFxNestingDepth"
+      ],
+      "type": "object"
+    },
+    "PzpChartEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "authors": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "budgets": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PzpChartBudgets"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cover": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "difficulty": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "entry": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "level": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": "string"
+        },
+        "modeMeta": true,
+        "previewAudio": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previewRangeNs": {
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "mode",
+        "format",
+        "entry"
+      ],
+      "type": "object"
+    },
+    "PzpSongMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "artist": {
+          "default": "",
+          "type": "string"
+        },
+        "cover": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previewAudio": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previewRangeNs": {
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Auto-generated Draft 2020-12 JSON Schema for `.pzp` package `manifest.json`.",
+  "properties": {
+    "charts": {
+      "items": {
+        "$ref": "#/$defs/PzpChartEntry"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "format": {
+      "const": "pzp/1",
+      "type": "string"
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "revision": {
+      "default": 1,
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "song": {
+      "$ref": "#/$defs/PzpSongMeta"
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "song",
+    "charts"
+  ],
+  "title": "PhiZone Package Manifest (pzp/1)",
+  "type": "object"
+}
