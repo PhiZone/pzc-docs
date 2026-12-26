@@ -23,9 +23,9 @@ Floating-point numbers are rejected wherever an exact rational beat is required 
 - **Tempo segments**: Piecewise constant or linear tempo changes (interpolated over beat, over second, or in seconds-per-beat).
 - **Audio offset & sample rate**: Optional chart sync offset and exact sample-frame anchors (`sampleFrame` at a declared sample rate).
 - **Timeline events**:
-  - `delay` / `stop`: Freezes musical beat progression for a real-time duration while audio continues advancing.
-  - `warp`: Advances musical beat instantaneously across a zero-duration audio interval while preserving internal tempo transitions.
+  - `pauses` (`delayNs` / `stopNs`): Freezes musical beat progression for a real-time nanosecond duration while audio continues advancing.
+  - `warps` (`from` → `to`): Advances musical beat instantaneously across a zero-duration audio interval while preserving internal tempo transitions.
 
 ## Time References (`TimeSpec`)
 
-Timestamps on notes, events, and effect intervals can be expressed in musical beats (`{ "beat": [4, 1, 2] }`), audio seconds (`{ "second": 12.5 }`), or exact audio sample frames (`{ "sampleFrame": 48000 }`). Exactly one coordinate domain must be specified per `TimeSpec`.
+Timestamps on notes, events, and effect intervals can be expressed in musical beats (`{ "beat": [4, 1, 2] }`), integer audio nanoseconds (`{ "audioNs": 12500000000 }`), or exact audio sample frames (`{ "sampleFrame": 48000 }`). Exactly one coordinate domain must be specified per `TimeSpec`.

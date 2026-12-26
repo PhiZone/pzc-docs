@@ -12,7 +12,7 @@ Video nodes expose `playback.progress`, defaulting to `autoProgress` (normalized
 
 ## Clipping & Layer Masks
 
-Nodes may attach `mask` definitions referencing vector shapes or layer subtrees to clip descendants without altering underlying gameplay judgement geometry.
+Nodes may attach `masks` entries (`clip`, `mask`, `alpha`, `luma`) referencing vector regions or source nodes to clip or modulate rendering without altering underlying gameplay judgement geometry.
 
 ## Sandboxed WGSL Post-Processing (`effects`)
 

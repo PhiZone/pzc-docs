@@ -29,16 +29,15 @@ This guide walks through the smallest valid PZC chart targeting Phigros, package
     {
       "id": "line_0",
       "kind": "group",
-      "transform": { "position": [0, -200] },
-      "children": [
-        {
-          "id": "note_0",
-          "kind": "note",
-          "type": "tap",
-          "at": { "beat": 4 },
-          "transform": { "position": [0, 0] }
-        }
-      ]
+      "transform": { "position": [0, -200] }
+    },
+    {
+      "id": "note_0",
+      "kind": "note",
+      "parent": "line_0",
+      "type": "tap",
+      "at": { "beat": 4 },
+      "transform": { "position": [0, 0] }
     }
   ]
 }
@@ -67,6 +66,11 @@ playless-cli verify-package chart.pzp
 playless-cli migrate-rpe --chart legacy.pez --pzp migrated.pzp
 ```
 
-## JSON Schema
+## JSON Schemas (Draft 2020-12)
 
-The auto-generated PZC structural envelope schema is published alongside this site at [`/schema/pzc-v1.schema.json`](/schema/pzc-v1.schema.json).
+The full, source-generated Draft 2020-12 JSON Schemas are published alongside this site:
+
+- Base chart schema (`pzc/1`): [`/schema/pzc-v1.schema.json`](/schema/pzc-v1.schema.json)
+- Phigros mode schema (`phigros/1`): [`/schema/modes/phigros-v1.schema.json`](/schema/modes/phigros-v1.schema.json)
+- Package manifest schema (`pzp/1`): [`/schema/pzp-manifest-v1.schema.json`](/schema/pzp-manifest-v1.schema.json)
+- Package integrity schema (`blake3`): [`/schema/pzp-integrity-v1.schema.json`](/schema/pzp-integrity-v1.schema.json)

@@ -18,7 +18,7 @@ Nearly every visual and spatial attribute in PZC uses a unified polymorphic prop
 
 Each keyframe specifies:
 
-- `at`: Sample coordinate (rational beat when `over: "beat"`, finite number otherwise).
+- `at`: Sample coordinate (exact rational beat when `over` is `"beat"` or `"deltaBeat"`, finite number otherwise).
 - `value`: Outgoing value at `at`.
 - `incoming` _(optional)_: Value immediately approaching `at` from the left, enabling exact instantaneous jumps without zero-length keyframe hacks.
 - `ease` _(optional)_: Any named preset or a cubic Bezier tuple `[x1, y1, x2, y2]` with `x1, x2 ∈ [0, 1]`.

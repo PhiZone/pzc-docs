@@ -20,9 +20,9 @@ title: 动画器、事件与规则
 
 谱面可通过四项结构化原语扩展玩法计分与输入响应：
 
-1. **规则状态（`rules.state`）**：强类型状态变量（`int`、`number`、`bool`），仅允许由规则钩子修改。
-2. **输入门控（`rules.gates`）**：按条件区域与动作掩码（`deny: [...]`，由 `PzcModeSchema::hit_actions()` 校验）在激活期间屏蔽特定触控动作，并支持配置释放时机。
-3. **判定钩子（`rules.hooks`）**：在音符完成判定时触发（`on: "judged"`），支持 `once` 去重、`when` 条件谓词（可读取 `event.grade`）及确定性命令（`set`、`add`、`emit`）。
-4. **自定义谱面得分（`rules.score`）**：基于 `baseScore` 与 `state.*` 计算自定义 `chartScore`。
+1. **规则状态（`rules.state`）**：强类型状态变量（`int`、`bool`），仅允许由规则钩子修改。
+2. **输入门控（`rules.gates`）**：按条件区域与动作掩码（`deny: [...]`，由 `PzcModeSchema::hit_actions()` 校验）在激活期间屏蔽特定触控动作，并支持配置释放时机（`onExit`、`onLift`、`onAbsent`）。
+3. **规则钩子（`rules.hooks`）**：在音符完成判定（`on: "judged"`，支持 `set`、`add`、`emit`）或分数上穿阈值（`on: "scoreCrossedUp"`，仅支持 `emit`）时触发，支持 `once` 去重、`priority` 与 `when` 条件谓词。
+4. **自定义谱面得分（`rules.score`）**：基于 `baseScore` 与 `state.*` 计算自定义整数 `chartScore`。
 
 由于规则闭包静态隔离了所有纯视觉信号，离线回放校验（`playless-gameplay`）在任意刷新率与渲染后端下均可精确复现一致分数与状态快照。

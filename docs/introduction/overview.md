@@ -8,7 +8,7 @@ title: Format Overview
 
 ## Artifact Roles
 
-The PhiZone ecosystem separates chart authoring, distribution, and replay verification into three well-defined artifacts:
+The PhiZone ecosystem separates chart representation, distribution packaging, and replay verification into three well-defined artifacts:
 
 | Format                   | Extension   | Responsibility                                                                                                                                                                                  |
 | :----------------------- | :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

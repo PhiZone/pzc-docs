@@ -29,4 +29,4 @@ Existing RPE `.pez` / `.zip` / `.json` charts (including `extra.json` built-in a
 
 ## Authoritative Mode Schema
 
-For the complete, source-generated tables of supported capabilities, note types, HUD slots, hit actions, judgement grades, and `mode.*` variables, see [Mode Schema: `phigros`](/generated/reference/modes/phigros).
+For the complete, source-generated tables of supported capabilities, note types, HUD slots, hit actions, judgement grades, and `mode.*` variables, see [Mode Schema: `phigros`](/generated/reference/modes/phigros). The machine-verifiable Draft 2020-12 JSON Schema overlay is published at [`/schema/modes/phigros-v1.schema.json`](/schema/modes/phigros-v1.schema.json).

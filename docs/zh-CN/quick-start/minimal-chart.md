@@ -29,16 +29,15 @@ title: 最小合法谱面
     {
       "id": "line_0",
       "kind": "group",
-      "transform": { "position": [0, -200] },
-      "children": [
-        {
-          "id": "note_0",
-          "kind": "note",
-          "type": "tap",
-          "at": { "beat": 4 },
-          "transform": { "position": [0, 0] }
-        }
-      ]
+      "transform": { "position": [0, -200] }
+    },
+    {
+      "id": "note_0",
+      "kind": "note",
+      "parent": "line_0",
+      "type": "tap",
+      "at": { "beat": 4 },
+      "transform": { "position": [0, 0] }
     }
   ]
 }
@@ -67,6 +66,11 @@ playless-cli verify-package chart.pzp
 playless-cli migrate-rpe --chart legacy.pez --pzp migrated.pzp
 ```
 
-## JSON Schema
+## JSON Schema（Draft 2020-12）
 
-与本站同步发布的 PZC 根结构信封 Schema 位于 [`/schema/pzc-v1.schema.json`](/schema/pzc-v1.schema.json)。
+与本站同步发布的完整源码生成 Draft 2020-12 JSON Schema 如下：
+
+- 基础谱面 Schema（`pzc/1`）：[`/schema/pzc-v1.schema.json`](/schema/pzc-v1.schema.json)
+- Phigros 玩法 Schema（`phigros/1`）：[`/schema/modes/phigros-v1.schema.json`](/schema/modes/phigros-v1.schema.json)
+- 分发包清单 Schema（`pzp/1`）：[`/schema/pzp-manifest-v1.schema.json`](/schema/pzp-manifest-v1.schema.json)
+- 分发包完整性清单 Schema（`blake3`）：[`/schema/pzp-integrity-v1.schema.json`](/schema/pzp-integrity-v1.schema.json)
