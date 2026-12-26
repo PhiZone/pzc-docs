@@ -1,6 +1,363 @@
 {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhiZone Chart Format (pzc/1)",
+  "description": "Authoritative Draft 2020-12 JSON Schema for mode-agnostic PZC/1 charts. Mode-specific note types, HUD slots, hit actions, capabilities, and extensions are tightened by per-mode overlay schemas (e.g. `modes/phigros-v1.schema.json`).",
+  "type": "object",
+  "properties": {
+    "animators": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Animator"
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Asset"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Event"
+      }
+    },
+    "format": {
+      "const": "pzc/1"
+    },
+    "meta": {
+      "$ref": "#/$defs/Meta"
+    },
+    "mode": {
+      "description": "Target game mode specification identifier `<mode_id>/<major>` (e.g. `phigros/1`).",
+      "type": "string",
+      "examples": [
+        "phigros/1"
+      ],
+      "pattern": "^[a-z][a-z0-9_-]*/[1-9][0-9]*$"
+    },
+    "modeConfig": {
+      "description": "Optional mode-specific root configuration validated by the target mode schema.",
+      "type": "object"
+    },
+    "music": {
+      "$ref": "#/$defs/Id"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "minItems": 1
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$"
+      },
+      "uniqueItems": true
+    },
+    "rules": {
+      "$ref": "#/$defs/Rules"
+    },
+    "scrolls": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Scroll"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      }
+    },
+    "shapes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Shape"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      }
+    },
+    "stage": {
+      "$ref": "#/$defs/Stage"
+    },
+    "timing": {
+      "$ref": "#/$defs/Timing"
+    },
+    "vars": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/TypedVariable"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "mode",
+    "music",
+    "assets",
+    "timing",
+    "nodes"
+  ],
   "$defs": {
-    "ease": {
+    "Animator": {
+      "type": "object",
+      "properties": {
+        "groupBy": {
+          "enum": [
+            "none",
+            "hitBeat"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "ops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnimatorOp"
+          },
+          "minItems": 1
+        },
+        "sample": {
+          "enum": [
+            "member",
+            "pathPoint",
+            "cluster"
+          ]
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnimatorSelector"
+          }
+        },
+        "target": {
+          "$ref": "#/$defs/AnimatorTarget"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "sample",
+        "ops"
+      ]
+    },
+    "AnimatorOp": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "op": {
+          "$ref": "#/$defs/LayerOp"
+        },
+        "value": {
+          "$ref": "#/$defs/TypedVariable"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "op",
+        "value"
+      ]
+    },
+    "AnimatorSelector": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "enum": [
+            "replace",
+            "multiply",
+            "max",
+            "subtract"
+          ]
+        },
+        "weight": {
+          "$ref": "#/$defs/PNumber"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "weight"
+      ]
+    },
+    "AnimatorTarget": {
+      "type": "object",
+      "properties": {
+        "beats": {
+          "type": "array",
+          "items": false,
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/Beat"
+            },
+            {
+              "$ref": "#/$defs/Beat"
+            }
+          ]
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/NodeKindTag"
+        },
+        "tag": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Asset": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "audio",
+                "image",
+                "video",
+                "font"
+              ]
+            },
+            "path": {
+              "$ref": "#/$defs/AssetPath"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/ShaderInput"
+              },
+              "maxProperties": 64,
+              "propertyNames": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "kind": {
+              "const": "shader"
+            },
+            "path": {
+              "$ref": "#/$defs/AssetPath"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "inputs"
+          ]
+        }
+      ]
+    },
+    "AssetPath": {
+      "description": "Package-root relative UTF-8 `/` path without traversal segments.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:[^/\\\\:\\u0000-\\u001f\\u007f.][^/\\\\:\\u0000-\\u001f\\u007f]*|\\.[^/\\\\:\\u0000-\\u001f\\u007f.][^/\\\\:\\u0000-\\u001f\\u007f]*|\\.\\.[^/\\\\:\\u0000-\\u001f\\u007f]+)(?:/(?:[^/\\\\:\\u0000-\\u001f\\u007f.][^/\\\\:\\u0000-\\u001f\\u007f]*|\\.[^/\\\\:\\u0000-\\u001f\\u007f.][^/\\\\:\\u0000-\\u001f\\u007f]*|\\.\\.[^/\\\\:\\u0000-\\u001f\\u007f]+))*$"
+    },
+    "Axis": {
+      "enum": [
+        "x",
+        "y"
+      ]
+    },
+    "Beat": {
+      "description": "Exact rational beat: whole integer or floor-split `[whole, numerator, denominator]` with `0 <= numerator < denominator`.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SafeInt"
+        },
+        {
+          "type": "array",
+          "items": false,
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/SafeInt"
+            },
+            {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 0
+            },
+            {
+              "$ref": "#/$defs/PosInt"
+            }
+          ]
+        }
+      ]
+    },
+    "BoolOrExpr": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        }
+      ]
+    },
+    "ColorHex": {
+      "description": "sRGB hex color string `#RRGGBBAA`.",
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{8}$"
+    },
+    "ColorLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "op": {
+          "$ref": "#/$defs/LayerOp"
+        },
+        "value": {
+          "$ref": "#/$defs/SourceColor"
+        },
+        "weight": {
+          "$ref": "#/$defs/SourceNumber"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "op",
+        "value"
+      ]
+    },
+    "Ease": {
+      "description": "Named easing curve preset or cubic Bezier `[x1, y1, x2, y2]` with `x1, x2` in `[0, 1]`.",
       "oneOf": [
         {
           "enum": [
@@ -39,65 +396,496 @@
           ]
         },
         {
+          "type": "array",
+          "items": false,
           "maxItems": 4,
           "minItems": 4,
           "prefixItems": [
             {
+              "type": "number",
               "maximum": 1,
-              "minimum": 0,
-              "type": "number"
+              "minimum": 0
             },
             {
               "type": "number"
             },
             {
+              "type": "number",
               "maximum": 1,
-              "minimum": 0,
-              "type": "number"
+              "minimum": 0
             },
             {
               "type": "number"
             }
-          ],
-          "type": "array"
+          ]
         }
       ]
     },
-    "id": {
-      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-      "type": "string"
-    }
-  },
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "additionalProperties": false,
-  "description": "Auto-generated mode-extensible PZC/1 structural envelope. Mode-specific slots, actions, note types, and capabilities are validated against the active PzcModeSchema.",
-  "properties": {
-    "animators": {
-      "type": "array"
+    "EaseRange": {
+      "description": "Sub-range clipping interval `[l, r]` with `0 <= l < r <= 1`.",
+      "type": "array",
+      "items": false,
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number",
+          "maximum": 1,
+          "minimum": 0
+        },
+        {
+          "type": "number",
+          "maximum": 1,
+          "minimum": 0
+        }
+      ]
     },
-    "assets": {
-      "type": "object"
+    "EdgeKind": {
+      "enum": [
+        "closed",
+        "open"
+      ]
     },
-    "events": {
-      "type": "array"
-    },
-    "format": {
-      "const": "pzc/1"
-    },
-    "meta": {
+    "Effect": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "$ref": "#/$defs/PBool"
+        },
+        "end": {
+          "$ref": "#/$defs/TimeSpec"
+        },
+        "fallback": {
+          "enum": [
+            "error",
+            "bypass"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TypedEffectParam"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "shader": {
+          "$ref": "#/$defs/Id"
+        },
+        "start": {
+          "$ref": "#/$defs/TimeSpec"
+        }
+      },
       "additionalProperties": false,
+      "required": [
+        "shader"
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/TimeSpec"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "at",
+        "name"
+      ]
+    },
+    "ExprObj": {
+      "type": "object",
+      "properties": {
+        "expr": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "expr"
+      ]
+    },
+    "FeedbackSpec": {
+      "type": "object",
+      "properties": {
+        "gain": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "sound": {
+          "$ref": "#/$defs/PAsset"
+        },
+        "tint": {
+          "$ref": "#/$defs/PColor"
+        },
+        "visual": {
+          "$ref": "#/$defs/Id"
+        },
+        "zIndex": {
+          "$ref": "#/$defs/PNumber"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FillRule": {
+      "enum": [
+        "nonZero",
+        "evenOdd"
+      ]
+    },
+    "Gate": {
+      "type": "object",
+      "properties": {
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "enabled": {
+          "$ref": "#/$defs/PBool"
+        },
+        "end": {
+          "$ref": "#/$defs/TimeSpec"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "region": {
+          "$ref": "#/$defs/PRegion"
+        },
+        "release": {
+          "enum": [
+            "onExit",
+            "onLift",
+            "onAbsent"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/TimeSpec"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "region",
+        "start",
+        "end",
+        "deny"
+      ]
+    },
+    "HitSpec": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "enum": [
+            "inputTime",
+            "hitTime"
+          ]
+        },
+        "phases": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PRegion"
+          },
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "region": {
+          "$ref": "#/$defs/PRegion"
+        },
+        "transform": {
+          "$ref": "#/$defs/Transform"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Hook": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/HookCommand"
+              },
+              "minItems": 1
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "note": {
+              "$ref": "#/$defs/Id"
+            },
+            "on": {
+              "const": "judged"
+            },
+            "once": {
+              "enum": [
+                "event",
+                "run"
+              ]
+            },
+            "priority": {
+              "$ref": "#/$defs/SafeInt"
+            },
+            "when": {
+              "$ref": "#/$defs/BoolOrExpr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "on",
+            "do"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "do": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/HookCommandEmit"
+              },
+              "minItems": 1
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "on": {
+              "const": "scoreCrossedUp"
+            },
+            "once": {
+              "enum": [
+                "event",
+                "run"
+              ]
+            },
+            "priority": {
+              "$ref": "#/$defs/SafeInt"
+            },
+            "threshold": {
+              "$ref": "#/$defs/SafeInt"
+            },
+            "when": {
+              "$ref": "#/$defs/BoolOrExpr"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "on",
+            "threshold",
+            "do"
+          ]
+        }
+      ]
+    },
+    "HookCommand": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "set"
+            },
+            "target": {
+              "$ref": "#/$defs/Id"
+            },
+            "value": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SafeInt"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "#/$defs/ExprObj"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "target",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "add"
+            },
+            "target": {
+              "$ref": "#/$defs/Id"
+            },
+            "value": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SafeInt"
+                },
+                {
+                  "$ref": "#/$defs/ExprObj"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "target",
+            "value"
+          ]
+        },
+        {
+          "$ref": "#/$defs/HookCommandEmit"
+        }
+      ]
+    },
+    "HookCommandEmit": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Id"
+        },
+        "op": {
+          "const": "emit"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "name"
+      ]
+    },
+    "Id": {
+      "description": "PZC identifier matching `[A-Za-z_][A-Za-z0-9_]*`.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "LayerOp": {
+      "enum": [
+        "add",
+        "multiply",
+        "replace"
+      ]
+    },
+    "Mask": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "invert": {
+              "$ref": "#/$defs/PBool"
+            },
+            "kind": {
+              "const": "clip"
+            },
+            "region": {
+              "$ref": "#/$defs/PRegion"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "region"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "feather": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "invert": {
+              "$ref": "#/$defs/PBool"
+            },
+            "kind": {
+              "const": "mask"
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "region": {
+              "$ref": "#/$defs/PRegion"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "region"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "invert": {
+              "$ref": "#/$defs/PBool"
+            },
+            "kind": {
+              "enum": [
+                "alpha",
+                "luma"
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/Id"
+            },
+            "stage": {
+              "enum": [
+                "beforeEffects",
+                "afterEffects"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "source"
+          ]
+        }
+      ]
+    },
+    "MediaFit": {
+      "enum": [
+        "contain",
+        "cover",
+        "stretch"
+      ]
+    },
+    "Meta": {
+      "type": "object",
       "properties": {
         "artist": {
           "type": "string"
         },
         "authors": {
+          "type": "array",
           "items": {
             "type": "string"
-          },
-          "type": "array"
+          }
         },
         "cover": {
-          "$ref": "#/$defs/id"
+          "$ref": "#/$defs/Id"
         },
         "level": {
           "type": "string"
@@ -106,61 +894,3697 @@
           "type": "string"
         }
       },
-      "type": "object"
+      "additionalProperties": false
     },
-    "mode": {
-      "examples": [
-        "phigros/1"
-      ],
-      "pattern": "^[a-z][a-z0-9_-]*/[1-9][0-9]*$",
-      "type": "string"
+    "Node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "group"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "fill": {
+              "$ref": "#/$defs/PColor"
+            },
+            "geometry": {
+              "$ref": "#/$defs/PRegion"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "shape"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "stroke": {
+              "$ref": "#/$defs/Stroke"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "geometry"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "fit": {
+              "$ref": "#/$defs/MediaFit"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "image"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "size": {
+              "$ref": "#/$defs/PVec2"
+            },
+            "source": {
+              "$ref": "#/$defs/Id"
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "source",
+            "size"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "fit": {
+              "$ref": "#/$defs/MediaFit"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "sprite"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "playback": {
+              "$ref": "#/$defs/Playback"
+            },
+            "sheet": {
+              "$ref": "#/$defs/Sheet"
+            },
+            "size": {
+              "$ref": "#/$defs/PVec2"
+            },
+            "source": {
+              "$ref": "#/$defs/Id"
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "source",
+            "size",
+            "sheet"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "fit": {
+              "$ref": "#/$defs/MediaFit"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "video"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "playback": {
+              "$ref": "#/$defs/Playback"
+            },
+            "size": {
+              "$ref": "#/$defs/PVec2"
+            },
+            "source": {
+              "$ref": "#/$defs/Id"
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "source",
+            "size"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "box": {
+              "$ref": "#/$defs/PVec2"
+            },
+            "content": {
+              "$ref": "#/$defs/PText"
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "text"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "path": {
+              "$ref": "#/$defs/PathLayout"
+            },
+            "runs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TextRun"
+              }
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "style": {
+              "$ref": "#/$defs/TextStyle"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "box",
+              "path"
+            ]
+          },
+          "required": [
+            "id",
+            "kind",
+            "content"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "hud"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "slot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "slot"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "feedback": {
+              "$ref": "#/$defs/FeedbackSpec"
+            },
+            "hit": {
+              "$ref": "#/$defs/HitSpec"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "note"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "multiplier": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "offset": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "playable": {
+              "type": "boolean"
+            },
+            "scroll": {
+              "$ref": "#/$defs/Id"
+            },
+            "skin": {
+              "$ref": "#/$defs/Id"
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "until": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": true,
+          "required": [
+            "id",
+            "kind",
+            "type",
+            "at"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "minItems": 1
+            },
+            "end": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "id": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "kind": {
+              "const": "adjustment"
+            },
+            "masks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Mask"
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "parent": {
+              "$ref": "#/$defs/NodeId"
+            },
+            "range": {
+              "type": "array",
+              "items": false,
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "start": {
+              "$ref": "#/$defs/TimeSpec"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "tint": {
+              "$ref": "#/$defs/PColor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            },
+            "visible": {
+              "$ref": "#/$defs/PBool"
+            },
+            "zIndex": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "effects"
+          ]
+        }
+      ]
     },
-    "modeConfig": {
-      "description": "Optional mode-defined configuration object validated by the target mode schema.",
-      "type": "object"
+    "NodeId": {
+      "description": "Node identifier (cannot be reserved names `self`, `stage`, or `hit`).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Id"
+        },
+        {
+          "not": {
+            "enum": [
+              "self",
+              "stage",
+              "hit"
+            ]
+          }
+        }
+      ]
     },
-    "music": {
-      "$ref": "#/$defs/id"
+    "NodeKindTag": {
+      "enum": [
+        "group",
+        "shape",
+        "image",
+        "sprite",
+        "video",
+        "text",
+        "hud",
+        "note",
+        "adjustment"
+      ]
     },
-    "nodes": {
-      "minItems": 1,
-      "type": "array"
-    },
-    "requires": {
-      "items": {
-        "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$",
-        "type": "string"
+    "NumberLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "op": {
+          "$ref": "#/$defs/LayerOp"
+        },
+        "value": {
+          "$ref": "#/$defs/SourceNumber"
+        },
+        "weight": {
+          "$ref": "#/$defs/SourceNumber"
+        }
       },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "op",
+        "value"
+      ]
+    },
+    "PAsset": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Id"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackAsset"
+        }
+      ]
+    },
+    "PBool": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackBool"
+        }
+      ]
+    },
+    "PColor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SourceColor"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "base": {
+              "$ref": "#/$defs/SourceColor"
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ColorLayer"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "base",
+            "layers"
+          ]
+        }
+      ]
+    },
+    "PInt": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SafeInt"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackInt"
+        }
+      ]
+    },
+    "PNumber": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SourceNumber"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "base": {
+              "$ref": "#/$defs/SourceNumber"
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/NumberLayer"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "base",
+            "layers"
+          ]
+        }
+      ]
+    },
+    "PRatio": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RatioLit"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackRatio"
+        }
+      ]
+    },
+    "PRatios": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PRatio"
+          }
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackRatios"
+        }
+      ]
+    },
+    "PRegion": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RegionLit"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackRegion"
+        }
+      ]
+    },
+    "PText": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackText"
+        }
+      ]
+    },
+    "PVec2": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Vec2Source"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "base": {
+              "$ref": "#/$defs/Vec2Source"
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Vec2Layer"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "base",
+            "layers"
+          ]
+        }
+      ]
+    },
+    "PathLayout": {
+      "type": "object",
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "endOffset": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "orient": {
+          "enum": [
+            "tangent",
+            "upright"
+          ]
+        },
+        "overflow": {
+          "enum": [
+            "clip",
+            "wrap",
+            "visible"
+          ]
+        },
+        "reverse": {
+          "$ref": "#/$defs/PBool"
+        },
+        "shape": {
+          "$ref": "#/$defs/Id"
+        },
+        "startOffset": {
+          "$ref": "#/$defs/PNumber"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "shape"
+      ]
+    },
+    "PathSegment": {
+      "type": "object",
+      "properties": {
+        "controls": {
+          "type": "array",
+          "items": false,
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/PVec2"
+            },
+            {
+              "$ref": "#/$defs/PVec2"
+            }
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/PVec2"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "to"
+      ]
+    },
+    "Playback": {
+      "type": "object",
+      "properties": {
+        "loop": {
+          "type": "boolean"
+        },
+        "offsetNs": {
+          "$ref": "#/$defs/SafeInt"
+        },
+        "progress": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "speed": {
+          "$ref": "#/$defs/PNumber"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PosInt": {
+      "type": "integer",
+      "maximum": 9007199254740991,
+      "minimum": 1
+    },
+    "RatioLit": {
+      "description": "Positive aspect ratio number or integer pair `[width, height]`.",
+      "oneOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "array",
+          "items": false,
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/PosInt"
+            },
+            {
+              "$ref": "#/$defs/PosInt"
+            }
+          ]
+        }
+      ]
+    },
+    "RegionLit": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/Id"
+        },
+        "space": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "shape"
+      ]
+    },
+    "Rules": {
+      "type": "object",
+      "properties": {
+        "gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Gate"
+          }
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hook"
+          }
+        },
+        "score": {
+          "$ref": "#/$defs/PInt"
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SafeInt"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SafeInt": {
+      "type": "integer",
+      "maximum": 9007199254740991,
+      "minimum": -9007199254740991
+    },
+    "Scroll": {
+      "type": "object",
+      "properties": {
+        "speed": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "unit": {
+          "enum": [
+            "duPerSecond",
+            "duPerBeat"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "speed"
+      ]
+    },
+    "ShaderInput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "number"
+            },
+            "slot": {
+              "type": "integer",
+              "maximum": 63,
+              "minimum": 0
+            },
+            "type": {
+              "const": "number"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "slot",
+            "default"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/Vec2Lit"
+            },
+            "slot": {
+              "type": "integer",
+              "maximum": 62,
+              "minimum": 0
+            },
+            "type": {
+              "const": "vec2"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "slot",
+            "default"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/Vec3Lit"
+            },
+            "slot": {
+              "type": "integer",
+              "maximum": 61,
+              "minimum": 0
+            },
+            "type": {
+              "const": "vec3"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "slot",
+            "default"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/Vec4Lit"
+            },
+            "slot": {
+              "type": "integer",
+              "maximum": 60,
+              "minimum": 0
+            },
+            "type": {
+              "const": "vec4"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "slot",
+            "default"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/ColorHex"
+            },
+            "slot": {
+              "type": "integer",
+              "maximum": 60,
+              "minimum": 0
+            },
+            "type": {
+              "const": "color"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "slot",
+            "default"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "integer",
+              "maximum": 16777216,
+              "minimum": -16777216
+            },
+            "slot": {
+              "type": "integer",
+              "maximum": 63,
+              "minimum": 0
+            },
+            "type": {
+              "const": "int"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "slot",
+            "default"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "boolean"
+            },
+            "slot": {
+              "type": "integer",
+              "maximum": 63,
+              "minimum": 0
+            },
+            "type": {
+              "const": "bool"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "slot",
+            "default"
+          ]
+        }
+      ]
+    },
+    "Shape": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "empty"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "plane"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/Axis"
+            },
+            "edge": {
+              "$ref": "#/$defs/EdgeKind"
+            },
+            "halfWidth": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "kind": {
+              "const": "strip"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "axis",
+            "halfWidth"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "edge": {
+              "$ref": "#/$defs/EdgeKind"
+            },
+            "kind": {
+              "const": "halfPlane"
+            },
+            "normal": {
+              "$ref": "#/$defs/PVec2"
+            },
+            "offset": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "normal",
+            "offset"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "edge": {
+              "$ref": "#/$defs/EdgeKind"
+            },
+            "kind": {
+              "const": "rect"
+            },
+            "size": {
+              "$ref": "#/$defs/PVec2"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "size"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "edge": {
+              "$ref": "#/$defs/EdgeKind"
+            },
+            "kind": {
+              "const": "circle"
+            },
+            "radius": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "radius"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "edge": {
+              "$ref": "#/$defs/EdgeKind"
+            },
+            "fillRule": {
+              "$ref": "#/$defs/FillRule"
+            },
+            "kind": {
+              "const": "polygon"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PVec2"
+              },
+              "minItems": 3
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "points"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "closed": {
+              "type": "boolean"
+            },
+            "edge": {
+              "$ref": "#/$defs/EdgeKind"
+            },
+            "fillRule": {
+              "$ref": "#/$defs/FillRule"
+            },
+            "kind": {
+              "const": "path"
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PathSegment"
+              },
+              "minItems": 1
+            },
+            "start": {
+              "$ref": "#/$defs/PVec2"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "start",
+            "segments",
+            "closed"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "edge": {
+              "$ref": "#/$defs/EdgeKind"
+            },
+            "kind": {
+              "const": "strokePath"
+            },
+            "path": {
+              "$ref": "#/$defs/Id"
+            },
+            "radius": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "radius"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "use"
+            },
+            "source": {
+              "$ref": "#/$defs/Id"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "source"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 2
+            },
+            "kind": {
+              "const": "union"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "inputs"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 2
+            },
+            "kind": {
+              "const": "intersect"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "inputs"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 2
+            },
+            "kind": {
+              "const": "subtract"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "inputs"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 2
+            },
+            "kind": {
+              "const": "xor"
+            },
+            "transform": {
+              "$ref": "#/$defs/Transform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "inputs"
+          ]
+        }
+      ]
+    },
+    "Sheet": {
+      "type": "object",
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpriteFrame"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "frames"
+      ]
+    },
+    "SourceColor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ColorHex"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackColor"
+        }
+      ]
+    },
+    "SourceNumber": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackNumber"
+        }
+      ]
+    },
+    "SpriteFrame": {
+      "type": "object",
+      "properties": {
+        "durationNs": {
+          "$ref": "#/$defs/PosInt"
+        },
+        "rect": {
+          "type": "array",
+          "items": false,
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "maximum": 4294967295,
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "maximum": 4294967295,
+              "minimum": 0
+            },
+            {
+              "$ref": "#/$defs/U32PosInt"
+            },
+            {
+              "$ref": "#/$defs/U32PosInt"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rect",
+        "durationNs"
+      ]
+    },
+    "Stage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "design": {
+              "type": "array",
+              "items": false,
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/U32PosInt"
+                },
+                {
+                  "$ref": "#/$defs/U32PosInt"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "design"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "design": {
+              "type": "array",
+              "items": false,
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/U32PosInt"
+                },
+                {
+                  "$ref": "#/$defs/U32PosInt"
+                }
+              ]
+            },
+            "maxAspect": {
+              "$ref": "#/$defs/PRatio"
+            },
+            "minAspect": {
+              "$ref": "#/$defs/PRatio"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "design",
+            "minAspect",
+            "maxAspect"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "aspects": {
+              "$ref": "#/$defs/PRatios"
+            },
+            "design": {
+              "type": "array",
+              "items": false,
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/U32PosInt"
+                },
+                {
+                  "$ref": "#/$defs/U32PosInt"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "design",
+            "aspects"
+          ]
+        }
+      ]
+    },
+    "Stroke": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/PColor"
+        },
+        "width": {
+          "$ref": "#/$defs/PNumber"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "color",
+        "width"
+      ]
+    },
+    "TempoPoint": {
+      "type": "object",
+      "properties": {
+        "beat": {
+          "$ref": "#/$defs/Beat"
+        },
+        "bpm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "toNext": {
+          "$ref": "#/$defs/TempoToNext"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "beat",
+        "bpm"
+      ]
+    },
+    "TempoToNext": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "curve": {
+              "const": "linear"
+            },
+            "endBpm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "over": {
+              "const": "beat"
+            },
+            "quantity": {
+              "enum": [
+                "bpm",
+                "secondsPerBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "curve",
+            "over"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "curve": {
+              "const": "linear"
+            },
+            "endBpm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "over": {
+              "const": "second"
+            },
+            "quantity": {
+              "const": "bpm"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "curve",
+            "over"
+          ]
+        }
+      ]
+    },
+    "TextRun": {
+      "type": "object",
+      "properties": {
+        "range": {
+          "type": "array",
+          "items": false,
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "maximum": 4294967295,
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "maximum": 4294967295,
+              "minimum": 0
+            }
+          ]
+        },
+        "style": {
+          "$ref": "#/$defs/TextStyle"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "range",
+        "style"
+      ]
+    },
+    "TextStyle": {
+      "type": "object",
+      "properties": {
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "justify"
+          ]
+        },
+        "axes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PNumber"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "color": {
+          "$ref": "#/$defs/PColor"
+        },
+        "direction": {
+          "enum": [
+            "auto",
+            "ltr",
+            "rtl"
+          ]
+        },
+        "fallback": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "features": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SafeInt"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "font": {
+          "$ref": "#/$defs/PAsset"
+        },
+        "language": {
+          "type": "string"
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "overflow": {
+          "enum": [
+            "clip",
+            "ellipsis",
+            "visible"
+          ]
+        },
+        "size": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "tracking": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "wrap": {
+          "enum": [
+            "word",
+            "grapheme",
+            "none"
+          ]
+        },
+        "writingMode": {
+          "enum": [
+            "horizontal",
+            "verticalRL",
+            "verticalLR"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TimeSpec": {
+      "description": "Point in musical or audio time (`beat`, `audioNs`, or `sampleFrame`).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "beat": {
+              "$ref": "#/$defs/Beat"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "beat"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "audioNs": {
+              "$ref": "#/$defs/SafeInt"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "audioNs"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sampleFrame": {
+              "$ref": "#/$defs/SafeInt"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sampleFrame"
+          ]
+        }
+      ]
+    },
+    "Timing": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "display": {
+              "$ref": "#/$defs/TimingDisplay"
+            },
+            "grids": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/TimingGrid"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "meter": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TimingMeter"
+              },
+              "minItems": 1
+            },
+            "origin": {
+              "$ref": "#/$defs/TimingOrigin"
+            },
+            "pauses": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TimingPause"
+              }
+            },
+            "sourceRate": {
+              "$ref": "#/$defs/PosInt"
+            },
+            "tempo": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/TempoPoint"
+                  },
+                  "minItems": 1
+                }
+              ]
+            },
+            "warps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TimingWarp"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tempo"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "anchors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TimingAnchor"
+              },
+              "minItems": 2
+            },
+            "display": {
+              "$ref": "#/$defs/TimingDisplay"
+            },
+            "grids": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/TimingGrid"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "meter": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TimingMeter"
+              },
+              "minItems": 1
+            },
+            "sourceRate": {
+              "$ref": "#/$defs/PosInt"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sourceRate",
+            "anchors"
+          ]
+        }
+      ]
+    },
+    "TimingAnchor": {
+      "type": "object",
+      "properties": {
+        "beat": {
+          "$ref": "#/$defs/Beat"
+        },
+        "sampleFrame": {
+          "$ref": "#/$defs/SafeInt"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "beat",
+        "sampleFrame"
+      ]
+    },
+    "TimingDisplay": {
+      "type": "object",
+      "properties": {
+        "bpm": {
+          "type": "string"
+        },
+        "referenceBpm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "TimingGrid": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/Beat"
+        },
+        "ratio": {
+          "type": "array",
+          "items": false,
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/U32PosInt"
+            },
+            {
+              "$ref": "#/$defs/U32PosInt"
+            }
+          ]
+        },
+        "until": {
+          "$ref": "#/$defs/Beat"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "until",
+        "ratio"
+      ]
+    },
+    "TimingMeter": {
+      "type": "object",
+      "properties": {
+        "beat": {
+          "$ref": "#/$defs/Beat"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/U32PosInt"
+          },
+          "minItems": 1
+        },
+        "signature": {
+          "type": "array",
+          "items": false,
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/U32PosInt"
+            },
+            {
+              "$ref": "#/$defs/U32PosInt"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "beat",
+        "signature"
+      ]
+    },
+    "TimingOrigin": {
+      "type": "object",
+      "properties": {
+        "audioNs": {
+          "$ref": "#/$defs/SafeInt"
+        },
+        "beat": {
+          "$ref": "#/$defs/Beat"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "beat",
+        "audioNs"
+      ]
+    },
+    "TimingPause": {
+      "type": "object",
+      "properties": {
+        "beat": {
+          "$ref": "#/$defs/Beat"
+        },
+        "delayNs": {
+          "type": "integer",
+          "maximum": 9007199254740991,
+          "minimum": 0
+        },
+        "stopNs": {
+          "type": "integer",
+          "maximum": 9007199254740991,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "delayNs": {
+              "minimum": 1
+            }
+          },
+          "required": [
+            "delayNs"
+          ]
+        },
+        {
+          "properties": {
+            "stopNs": {
+              "minimum": 1
+            }
+          },
+          "required": [
+            "stopNs"
+          ]
+        }
+      ],
+      "required": [
+        "beat"
+      ]
+    },
+    "TimingWarp": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Beat"
+        },
+        "to": {
+          "$ref": "#/$defs/Beat"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "TrackAsset": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Id"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackBool": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackColor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "$ref": "#/$defs/ColorHex"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/ColorHex"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "$ref": "#/$defs/ColorHex"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/ColorHex"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackInt": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/SafeInt"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/SafeInt"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackNumber": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackRatio": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "$ref": "#/$defs/RatioLit"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/RatioLit"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "const": "beat"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "$ref": "#/$defs/RatioLit"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/RatioLit"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "const": "second"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackRatios": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/RatioLit"
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "const": "beat"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/RatioLit"
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "const": "second"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackRegion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/RegionLit"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/RegionLit"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackText": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackVec2": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "$ref": "#/$defs/Vec2Lit"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Vec2Lit"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "ease": {
+                    "$ref": "#/$defs/Ease"
+                  },
+                  "easeRange": {
+                    "$ref": "#/$defs/EaseRange"
+                  },
+                  "incoming": {
+                    "$ref": "#/$defs/Vec2Lit"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Vec2Lit"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "ease": {
+                      "const": "step"
+                    }
+                  },
+                  "required": [
+                    "ease"
+                  ]
+                },
+                "required": [
+                  "at",
+                  "value"
+                ],
+                "then": {
+                  "not": {
+                    "required": [
+                      "easeRange"
+                    ]
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "Transform": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/PVec2"
+        },
+        "position": {
+          "$ref": "#/$defs/PVec2"
+        },
+        "rotation": {
+          "$ref": "#/$defs/PNumber"
+        },
+        "scale": {
+          "$ref": "#/$defs/PVec2"
+        },
+        "skewX": {
+          "$ref": "#/$defs/PNumber"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TypedEffectParam": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "number"
+            },
+            "value": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "vec2"
+            },
+            "value": {
+              "$ref": "#/$defs/PVec2"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "vec3"
+            },
+            "value": {
+              "type": "array",
+              "items": false,
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/PNumber"
+                },
+                {
+                  "$ref": "#/$defs/PNumber"
+                },
+                {
+                  "$ref": "#/$defs/PNumber"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "vec4"
+            },
+            "value": {
+              "type": "array",
+              "items": false,
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/PNumber"
+                },
+                {
+                  "$ref": "#/$defs/PNumber"
+                },
+                {
+                  "$ref": "#/$defs/PNumber"
+                },
+                {
+                  "$ref": "#/$defs/PNumber"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "color"
+            },
+            "value": {
+              "$ref": "#/$defs/PColor"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "int"
+            },
+            "value": {
+              "$ref": "#/$defs/PInt"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "bool"
+            },
+            "value": {
+              "$ref": "#/$defs/PBool"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        }
+      ]
+    },
+    "TypedVariable": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "number"
+            },
+            "value": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "vec2"
+            },
+            "value": {
+              "$ref": "#/$defs/PVec2"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "color"
+            },
+            "value": {
+              "$ref": "#/$defs/PColor"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "int"
+            },
+            "value": {
+              "$ref": "#/$defs/PInt"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "bool"
+            },
+            "value": {
+              "$ref": "#/$defs/PBool"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "value": {
+              "$ref": "#/$defs/PText"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "asset"
+            },
+            "value": {
+              "$ref": "#/$defs/PAsset"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "region"
+            },
+            "value": {
+              "$ref": "#/$defs/PRegion"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "ratio"
+            },
+            "value": {
+              "$ref": "#/$defs/PRatio"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "ratios"
+            },
+            "value": {
+              "$ref": "#/$defs/PRatios"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ]
+        }
+      ]
+    },
+    "U32PosInt": {
+      "type": "integer",
+      "maximum": 4294967295,
+      "minimum": 1
+    },
+    "Vec2Layer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "$ref": "#/$defs/LayerOp"
+            },
+            "value": {
+              "$ref": "#/$defs/Vec2Source"
+            },
+            "weight": {
+              "$ref": "#/$defs/SourceNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "op",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/Axis"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "$ref": "#/$defs/LayerOp"
+            },
+            "value": {
+              "$ref": "#/$defs/SourceNumber"
+            },
+            "weight": {
+              "$ref": "#/$defs/SourceNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "axis",
+            "op",
+            "value"
+          ]
+        }
+      ]
+    },
+    "Vec2Lit": {
       "type": "array",
-      "uniqueItems": true
+      "items": false,
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ]
     },
-    "rules": {
-      "type": "object"
+    "Vec2Source": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Vec2Lit"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackVec2"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/PNumber"
+            },
+            "y": {
+              "$ref": "#/$defs/PNumber"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ]
+        }
+      ]
     },
-    "scrolls": {
-      "type": "object"
+    "Vec3Lit": {
+      "type": "array",
+      "items": false,
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ]
     },
-    "shapes": {
-      "type": "object"
-    },
-    "stage": {
-      "type": "object"
-    },
-    "timing": {
-      "type": "object"
-    },
-    "vars": {
-      "type": "object"
+    "Vec4Lit": {
+      "type": "array",
+      "items": false,
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ]
     }
-  },
-  "required": [
-    "format",
-    "mode",
-    "music",
-    "assets",
-    "timing",
-    "nodes"
-  ],
-  "title": "PhiZone Chart Format (pzc/1) Envelope Schema",
-  "type": "object"
+  }
 }

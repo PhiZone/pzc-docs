@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Auto-generated Draft 2020-12 JSON Schema for `.pzp` package `integrity.json` (BLAKE3 digests).",
+  "properties": {
+    "algorithm": {
+      "const": "blake3",
+      "type": "string"
+    },
+    "charts": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "files": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "algorithm",
+    "files",
+    "charts"
+  ],
+  "title": "PhiZone Package Integrity Manifest (pzp/1)",
+  "type": "object"
+}

@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhiZone Chart Format (pzc/1 · mode: phigros)",
+  "description": "Auto-generated Draft 2020-12 JSON Schema specializing `pzc/1` for `phigros` mode.",
+  "allOf": [
+    {
+      "$ref": "../pzc-v1.schema.json"
+    },
+    {
+      "properties": {
+        "mode": {
+          "const": "phigros/1"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "note"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "at": true,
+                    "effects": true,
+                    "end": true,
+                    "feedback": true,
+                    "hit": {
+                      "type": "object",
+                      "properties": {
+                        "phases": {
+                          "type": "object",
+                          "propertyNames": {
+                            "enum": [
+                              "press",
+                              "flick",
+                              "drag",
+                              "sustain",
+                              "release"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "id": true,
+                    "kind": true,
+                    "masks": true,
+                    "multiplier": true,
+                    "offset": true,
+                    "opacity": true,
+                    "parent": true,
+                    "playable": true,
+                    "scroll": true,
+                    "skin": true,
+                    "start": true,
+                    "tags": true,
+                    "tint": true,
+                    "transform": true,
+                    "type": {
+                      "enum": [
+                        "tap",
+                        "hold",
+                        "drag",
+                        "flick"
+                      ]
+                    },
+                    "until": true,
+                    "visible": true,
+                    "zIndex": true
+                  },
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "tap"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "until"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "hold"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "until"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "drag"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "until"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "flick"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "until"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "hud"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "slot": {
+                      "enum": [
+                        "pause",
+                        "combo",
+                        "comboNumber",
+                        "score",
+                        "accuracy",
+                        "bar",
+                        "name",
+                        "level"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "phigros.customHitRegion",
+              "phigros.dynamicAspect",
+              "phigros.rulesHooks",
+              "phigros.customShader"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "gates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "deny": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "press",
+                        "flick",
+                        "drag",
+                        "sustain",
+                        "release"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "modeConfig"
+        ]
+      }
+    }
+  ]
+}
