@@ -23,7 +23,7 @@ Documentation engineering rules and verification gates for `PhiZone/pzc-docs` (V
 
 - Use `pnpm` (`packageManager` pinned in `package.json`), Node 24+, and `oxfmt` (`pnpm fmt` / `pnpm fmt:check`). Preserve LF line endings (`.gitattributes`).
 - Always query live registries (`npm`, GitHub Releases, and `action.yml` runtimes) before adding or upgrading packages or GitHub Actions; never rely on memorized versions, and prefer `node24` or `composite` actions.
-- Format commit messages strictly with **Conventional Commits**: `<type>(<scope>): <concise imperative summary>`.
+- Format commit messages with **Conventional Commits**: `<type>[optional (<scope>)]: <concise imperative summary>` (omit `(<scope>)` when a commit spans multiple areas or a scope adds no meaningful signal).
 - Never run `git commit` or `git push` without explicit user confirmation.
 
 ## 5. Verification Gates (Run from Repository Root)
