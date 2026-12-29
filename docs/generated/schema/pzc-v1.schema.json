@@ -2818,6 +2818,12 @@
         "lineHeight": {
           "$ref": "#/$defs/PNumber"
         },
+        "orientation": {
+          "enum": [
+            "mixed",
+            "upright"
+          ]
+        },
         "overflow": {
           "enum": [
             "clip",
@@ -2827,6 +2833,9 @@
         },
         "size": {
           "$ref": "#/$defs/PNumber"
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke"
         },
         "tracking": {
           "$ref": "#/$defs/PNumber"
