@@ -1578,6 +1578,16 @@
         "adjustment"
       ]
     },
+    "NullableId": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "NumberLayer": {
       "type": "object",
       "properties": {
@@ -1664,6 +1674,19 @@
         },
         {
           "$ref": "#/$defs/TrackInt"
+        }
+      ]
+    },
+    "PNullableAsset": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NullableId"
+        },
+        {
+          "$ref": "#/$defs/ExprObj"
+        },
+        {
+          "$ref": "#/$defs/TrackNullableAsset"
         }
       ]
     },
@@ -2749,6 +2772,9 @@
             "justify"
           ]
         },
+        "anchor": {
+          "$ref": "#/$defs/PVec2"
+        },
         "axes": {
           "type": "object",
           "additionalProperties": {
@@ -2784,7 +2810,7 @@
           }
         },
         "font": {
-          "$ref": "#/$defs/PAsset"
+          "$ref": "#/$defs/PNullableAsset"
         },
         "language": {
           "type": "string"
@@ -3474,6 +3500,84 @@
                   },
                   "value": {
                     "$ref": "#/$defs/SafeInt"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "second",
+                "distance",
+                "index",
+                "progress"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        }
+      ]
+    },
+    "TrackNullableAsset": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Beat"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/NullableId"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "value"
+                ]
+              },
+              "minItems": 1
+            },
+            "over": {
+              "enum": [
+                "beat",
+                "deltaBeat"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "over",
+            "keys"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keys": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/NullableId"
                   }
                 },
                 "additionalProperties": false,
